@@ -5,6 +5,17 @@
    page hint, and the activity log — everything else moved to components.css.
    ========================================================================== */
 
+/* Global visibility reset.
+
+   Views toggle visibility with the `hidden` property (`element.hidden = true`),
+   but author rules such as `.vm-prep-generating { display: flex }` override the
+   browser's built-in `[hidden] { display: none }`. That left Prep's generating,
+   confirmation and error rows permanently visible. Keep this rule global so
+   `hidden` always means hidden, whatever a component sets. */
+[hidden] {
+  display: none !important;
+}
+
 .hint {
   color: var(--vm-text-dim, var(--vscode-descriptionForeground));
   margin-top: 0;
@@ -32,4 +43,1169 @@
 
 .vm-log .entry--error {
   color: var(--vm-danger, var(--vscode-errorForeground));
+}
+
+/* ============================================================================
+   AI Project Assistant (P4.2) — chat on the existing design tokens.
+   ========================================================================== */
+
+.vm-assist-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--vm-space-2, 8px);
+  padding: var(--vm-space-2, 8px);
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  border-radius: var(--vm-radius-md, 8px);
+  background: var(--vm-surface-raised, var(--vm-overlay-soft));
+  margin-bottom: var(--vm-space-3, 12px);
+}
+
+.vm-assist-strip-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vm-assist-status {
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.9em;
+  word-break: break-word;
+}
+
+.vm-assist-models {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--vm-space-1, 4px);
+  margin-top: var(--vm-space-1, 4px);
+}
+
+.vm-assist-label {
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.85em;
+}
+
+.vm-assist-note {
+  margin: 0;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.85em;
+  word-break: break-word;
+}
+
+.vm-assist-badge {
+  font-size: 0.65em;
+  letter-spacing: 0.04em;
+  padding: 1px 4px;
+  border-radius: var(--vm-radius-sm, 4px);
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+}
+
+.vm-assist-badge--local {
+  color: var(--vm-success, var(--vscode-testing-iconPassed));
+}
+
+.vm-assist-badge--remote {
+  color: var(--vm-warning, var(--vscode-charts-orange));
+}
+
+/* --- Chat log --------------------------------------------------------------- */
+
+.vm-assist-log {
+  flex: 1 1 auto;
+  min-height: 180px;
+  max-height: 46vh; /* 78vh */
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--vm-space-2, 8px);
+  padding: var(--vm-space-2, 8px) var(--vm-space-1, 4px) var(--vm-space-2, 8px) 0;
+  scrollbar-width: thin;
+}
+
+.vm-assist-empty {
+  margin: auto;
+  text-align: center;
+  padding: var(--vm-space-4, 16px);
+}
+
+.vm-assist-empty .vm-empty-icon {
+  display: inline-flex;
+  opacity: 0.8;
+  margin-bottom: var(--vm-space-2, 8px);
+}
+
+.vm-assist-empty .vm-empty-title {
+  font-size: 1.05em;
+  margin: 0 0 var(--vm-space-1, 4px);
+}
+
+.vm-assist-empty .vm-empty-hint {
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.9em;
+  margin: 0 0 var(--vm-space-3, 12px);
+}
+
+.vm-assist-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vm-space-2, 8px);
+  justify-content: center;
+}
+
+/* --- Bubbles ---------------------------------------------------------------- */
+
+.vm-bubble {
+  max-width: 92%;
+  padding: var(--vm-space-2, 8px) var(--vm-space-3, 12px);
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  border-radius: var(--vm-radius-lg, 12px);
+  background: var(--vm-surface-raised, var(--vm-overlay-soft));
+  word-break: break-word;
+}
+
+.vm-bubble--user {
+  align-self: flex-end;
+  border-color: var(--vm-accent, var(--vscode-focusBorder));
+  background: var(--vm-accent-soft);
+}
+
+.vm-bubble--ai {
+  align-self: flex-start;
+}
+
+.vm-bubble-text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.vm-bubble--user .vm-bubble-text {
+  font-weight: 600;
+}
+
+.vm-bubble-error {
+  margin: var(--vm-space-2, 8px) 0 0;
+  padding-top: var(--vm-space-2, 8px);
+  border-top: 1px solid var(--vm-border, var(--vscode-panel-border));
+  color: var(--vm-danger, var(--vscode-errorForeground));
+  font-size: 0.85em;
+}
+
+.vm-bubble-meta {
+  margin: var(--vm-space-2, 8px) 0 0;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.75em;
+}
+
+/* Streaming indicator: three soft dots while the model thinks. */
+.vm-assist-waiting {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 4px;
+  padding: var(--vm-space-2, 8px);
+}
+
+.vm-assist-waiting::before,
+.vm-assist-waiting::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.vm-assist-waiting::after {
+  margin-left: -2px;
+  animation: vm-think 1.2s var(--vm-ease, ease) infinite alternate;
+}
+
+.vm-assist-waiting::before {
+  animation: vm-think 1.2s var(--vm-ease, ease) infinite alternate-reverse;
+}
+
+@keyframes vm-think {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+
+/* --- Composer ---------------------------------------------------------------- */
+
+.vm-assist-composer {
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  border-radius: var(--vm-radius-md, 8px);
+  background: var(--vm-surface-raised, var(--vm-overlay-soft));
+  padding: var(--vm-space-2, 8px);
+  margin-top: var(--vm-space-3, 12px);
+}
+
+.vm-assist-input {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 44px;
+  background: var(--vm-surface, var(--vscode-input-background));
+  color: var(--vm-text, var(--vscode-input-foreground));
+  border: 1px solid var(--vm-border, var(--vscode-input-border, transparent));
+  border-radius: var(--vm-radius-sm, 4px);
+  padding: var(--vm-space-2, 8px);
+  font: var(--vm-font-ui, var(--vscode-font-family));
+}
+
+.vm-assist-input:focus {
+  outline: none;
+  box-shadow: var(--vm-focus-ring);
+}
+
+.vm-assist-input:disabled {
+  opacity: 0.6;
+}
+
+.vm-assist-actions {
+  display: flex;
+  gap: var(--vm-space-2, 8px);
+  justify-content: flex-end;
+  margin-top: var(--vm-space-2, 8px);
+}
+
+/* Ghost variant used by the Clear action (generic, reusable). */
+.vm-btn--ghost {
+  background: transparent;
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  color: var(--vm-text, var(--vscode-foreground));
+}
+
+.vm-btn--ghost:hover:not(:disabled) {
+  border-color: var(--vm-accent, var(--vscode-focusBorder));
+  color: var(--vm-accent, var(--vscode-focusBorder));
+}
+
+/* ============================================================================
+   Intelligent Viva Preparation (P4.3) — same tokens, same patterns.
+   ========================================================================== */
+
+.vm-prep-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--vm-space-3, 12px);
+  padding: var(--vm-space-3, 12px);
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  border-radius: var(--vm-radius-md, 8px);
+  background: var(--vm-surface-raised, var(--vm-overlay-soft));
+  margin-bottom: var(--vm-space-3, 12px);
+}
+
+.vm-prep-strip > .vm-empty-icon {
+  margin-top: 2px;
+}
+
+.vm-prep-strip-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vm-prep-title {
+  margin: 0;
+  font-size: 1.15em;
+}
+
+.vm-prep-hint {
+  margin: var(--vm-space-1, 4px) 0;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.9em;
+}
+
+.vm-prep-provider-line {
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.85em;
+  word-break: break-word;
+}
+
+.vm-prep-generate {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.vm-prep-generating {
+  display: flex;
+  align-items: center;
+  gap: var(--vm-space-2, 8px);
+  padding: var(--vm-space-2, 8px) var(--vm-space-3, 12px);
+  border: 1px dashed var(--vm-border, var(--vscode-panel-border));
+  border-radius: var(--vm-radius-md, 8px);
+  margin-bottom: var(--vm-space-3, 12px);
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+.vm-prep-waiting {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: vm-spin 1s linear infinite;
+}
+
+@keyframes vm-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Only the Stop button shows while generating — the rest is explanatory text. */
+.vm-prep-generating > .vm-btn {
+  margin-left: auto;
+}
+
+.vm-prep-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vm-space-2, 8px);
+  padding: var(--vm-space-2, 8px) var(--vm-space-3, 12px);
+  border: 1px solid var(--vm-warning, var(--vscode-charts-orange));
+  border-radius: var(--vm-radius-md, 8px);
+  margin-bottom: var(--vm-space-3, 12px);
+}
+
+.vm-prep-confirm-text {
+  flex: 1 1 auto;
+  min-width: 200px;
+}
+
+.vm-prep-error {
+  padding: var(--vm-space-2, 8px) var(--vm-space-3, 12px);
+  border: 1px solid var(--vm-danger, var(--vscode-errorForeground));
+  border-radius: var(--vm-radius-md, 8px);
+  margin-bottom: var(--vm-space-3, 12px);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--vm-space-2, 8px);
+}
+
+.vm-prep-error-head {
+  flex: 1 1 auto;
+  display: flex;
+  gap: var(--vm-space-2, 8px);
+  align-items: flex-start;
+}
+
+.vm-prep-error-text {
+  margin: 0;
+  color: var(--vm-danger, var(--vscode-errorForeground));
+  word-break: break-word;
+}
+
+.vm-prep-error-dismiss {
+  flex: 0 0 auto;
+}
+
+/* --- Summary ---------------------------------------------------------------- */
+
+.vm-prep-summary-inner {
+  margin-bottom: var(--vm-space-3, 12px);
+}
+
+.vm-prep-stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--vm-space-2, 8px);
+}
+
+.vm-prep-percent {
+  font-size: 1.25em;
+  font-weight: 700;
+}
+
+.vm-prep-counts {
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+.vm-prep-meta {
+  flex: 1 1 100%;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.8em;
+}
+
+.vm-prep-bar {
+  flex: 1 1 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--vm-overlay-soft, rgba(128, 128, 128, 0.15));
+  overflow: hidden;
+}
+
+.vm-prep-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--vm-accent, var(--vscode-focusBorder));
+  transition: width 0.2s var(--vm-ease, ease);
+}
+
+/* --- Filters ----------------------------------------------------------------- */
+
+.vm-prep-search {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--vm-surface, var(--vscode-input-background));
+  color: var(--vm-text, var(--vscode-input-foreground));
+  border: 1px solid var(--vm-border, var(--vscode-input-border, transparent));
+  border-radius: var(--vm-radius-sm, 4px);
+  padding: var(--vm-space-2, 8px);
+  margin-bottom: var(--vm-space-2, 8px);
+  font: var(--vm-font-ui, var(--vscode-font-family));
+}
+
+.vm-prep-search:focus {
+  outline: none;
+  box-shadow: var(--vm-focus-ring);
+}
+
+.vm-prep-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vm-space-1, 4px);
+  margin-bottom: var(--vm-space-3, 12px);
+}
+
+.vm-prep-chip--on {
+  border-color: var(--vm-accent, var(--vscode-focusBorder));
+  color: var(--vm-accent, var(--vscode-focusBorder));
+}
+
+.vm-prep-chip--done {
+  color: var(--vm-success, var(--vscode-testing-iconPassed));
+}
+
+.vm-chip--clickable,
+.vm-prep-chip {
+  cursor: pointer;
+  background: var(--vm-surface-raised, var(--vm-overlay-soft));
+}
+
+/* --- Question list ------------------------------------------------------------ */
+
+.vm-prep-category {
+  margin-bottom: var(--vm-space-3, 12px);
+}
+
+.vm-prep-category-title {
+  margin: 0 0 var(--vm-space-2, 8px);
+  font-size: 1em;
+  color: var(--vm-text, var(--vscode-foreground));
+}
+
+.vm-prep-q {
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  border-radius: var(--vm-radius-md, 8px);
+  padding: var(--vm-space-2, 8px) var(--vm-space-3, 12px);
+  margin-bottom: var(--vm-space-2, 8px);
+  background: var(--vm-surface, var(--vm-overlay-soft));
+}
+
+.vm-prep-q--done {
+  opacity: 0.75;
+  border-color: var(--vm-success, var(--vscode-testing-iconPassed));
+}
+
+.vm-prep-q--verify {
+  border-left: 3px solid var(--vm-warning, var(--vscode-charts-orange));
+}
+
+.vm-prep-q-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--vm-space-2, 8px);
+  width: 100%;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0 0 var(--vm-space-2, 8px);
+  cursor: pointer;
+}
+
+.vm-prep-badge {
+  flex: 0 0 auto;
+  font-size: 0.65em;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: var(--vm-radius-sm, 4px);
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+.vm-prep-badge--beginner {
+  color: var(--vm-success, var(--vscode-testing-iconPassed));
+}
+
+.vm-prep-badge--intermediate {
+  color: var(--vm-warning, var(--vscode-charts-orange));
+}
+
+.vm-prep-badge--advanced {
+  color: var(--vm-danger, var(--vscode-errorForeground));
+}
+
+.vm-prep-badge--verify {
+  color: var(--vm-warning, var(--vscode-charts-orange));
+  border-color: var(--vm-warning, var(--vscode-charts-orange));
+}
+
+.vm-prep-q-text {
+  flex: 1 1 auto;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.vm-prep-chevron {
+  flex: 0 0 auto;
+  display: inline-flex;
+  opacity: 0.7;
+  transition: transform 0.12s var(--vm-ease, ease);
+}
+
+.vm-prep-chevron--open {
+  transform: rotate(90deg);
+}
+
+.vm-prep-prepared {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vm-space-1, 4px);
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.85em;
+  cursor: pointer;
+  padding-bottom: var(--vm-space-2, 8px);
+}
+
+.vm-prep-verify-note {
+  margin: 0 0 var(--vm-space-2, 8px);
+  padding: var(--vm-space-2, 8px);
+  border-radius: var(--vm-radius-sm, 4px);
+  background: var(--vm-overlay-soft, rgba(128, 128, 128, 0.1));
+  color: var(--vm-warning, var(--vscode-charts-orange));
+  font-size: 0.85em;
+  word-break: break-word;
+}
+
+.vm-prep-answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vm-space-3, 12px);
+  border-top: 1px solid var(--vm-border, var(--vscode-panel-border));
+  padding-top: var(--vm-space-3, 12px);
+}
+
+.vm-prep-answer-title {
+  margin: 0 0 var(--vm-space-1, 4px);
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+.vm-prep-answer-text {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.vm-prep-no-match {
+  margin: var(--vm-space-3, 12px) 0;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+/* --- Empty state ---------------------------------------------------------------- */
+
+.vm-prep-empty {
+  text-align: center;
+  padding: var(--vm-space-4, 16px);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ============================================================================
+   Mock Viva (P5.1 Step 4) — rehearsal session on the same tokens/components.
+   The host owns the session; this stylesheet only presents its snapshots.
+   ========================================================================== */
+
+.vm-mock-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--vm-space-3, 12px);
+  padding: var(--vm-space-3, 12px);
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  border-radius: var(--vm-radius-md, 8px);
+  background: var(--vm-surface-raised, var(--vm-overlay-soft));
+  margin-bottom: var(--vm-space-3, 12px);
+}
+
+.vm-mock-strip > .vm-empty-icon {
+  margin-top: 2px;
+}
+
+.vm-mock-strip-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vm-mock-title {
+  margin: 0;
+  font-size: 1.15em;
+}
+
+.vm-mock-hint {
+  margin: var(--vm-space-1, 4px) 0;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.9em;
+  line-height: 1.45;
+}
+
+.vm-mock-start {
+  width: 100%;
+  margin-bottom: var(--vm-space-3, 12px);
+}
+
+/* --- Shared banners ------------------------------------------------------- */
+
+.vm-mock-error {
+  padding: var(--vm-space-2, 8px) var(--vm-space-3, 12px);
+  border: 1px solid var(--vm-danger, var(--vscode-errorForeground));
+  border-radius: var(--vm-radius-md, 8px);
+  margin-bottom: var(--vm-space-3, 12px);
+}
+
+.vm-mock-error[hidden] {
+  display: none;
+}
+
+.vm-mock-error-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--vm-space-2, 8px);
+  color: var(--vm-danger, var(--vscode-errorForeground));
+}
+
+.vm-mock-error-head svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.vm-mock-error-text {
+  margin: 0;
+  word-break: break-word;
+}
+
+.vm-mock-error-hint {
+  margin: var(--vm-space-2, 8px) 0 0;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.9em;
+}
+
+.vm-mock-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vm-space-2, 8px);
+  justify-content: flex-end;
+  margin-top: var(--vm-space-2, 8px);
+}
+
+.vm-mock-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vm-space-2, 8px);
+  padding: var(--vm-space-2, 8px) var(--vm-space-3, 12px);
+  border: 1px solid var(--vm-warning, var(--vscode-charts-orange));
+  border-radius: var(--vm-radius-md, 8px);
+  margin-bottom: var(--vm-space-3, 12px);
+}
+
+.vm-mock-notice[hidden] {
+  display: none;
+}
+
+.vm-mock-notice-text {
+  flex: 1 1 200px;
+  margin: 0;
+  font-size: 0.9em;
+}
+
+.vm-mock-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vm-space-2, 8px);
+  padding: var(--vm-space-2, 8px) var(--vm-space-3, 12px);
+  border: 1px solid var(--vm-warning, var(--vscode-charts-orange));
+  border-radius: var(--vm-radius-md, 8px);
+  margin: var(--vm-space-2, 8px) 0;
+}
+
+.vm-mock-confirm[hidden] {
+  display: none;
+}
+
+.vm-mock-confirm-text {
+  flex: 1 1 200px;
+  min-width: 160px;
+  font-size: 0.9em;
+}
+
+.vm-mock-note {
+  margin: var(--vm-space-2, 8px) 0;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.9em;
+}
+
+/* --- History -------------------------------------------------------------- */
+
+.vm-mock-history {
+  border-top: 1px solid var(--vm-border, var(--vscode-panel-border));
+  padding-top: var(--vm-space-3, 12px);
+}
+
+.vm-mock-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vm-space-2, 8px);
+}
+
+.vm-mock-history-title {
+  margin: 0;
+  font-size: 1em;
+}
+
+.vm-mock-history-clear {
+  flex: none;
+  font-size: 0.85em;
+  padding: 2px 8px;
+}
+
+.vm-mock-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vm-space-1, 4px);
+  margin-top: var(--vm-space-2, 8px);
+}
+
+.vm-mock-history-row {
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  border-radius: var(--vm-radius-md, 8px);
+  padding: var(--vm-space-2, 8px) var(--vm-space-3, 12px);
+  background: var(--vm-surface, var(--vm-overlay-soft));
+}
+
+.vm-mock-history-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vm-space-2, 8px);
+}
+
+.vm-mock-history-date {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.vm-mock-history-detail {
+  margin: var(--vm-space-1, 4px) 0 0;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.85em;
+  word-break: break-word;
+}
+
+/* --- Active question ------------------------------------------------------ */
+
+.vm-mock-question-panel {
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  border-radius: var(--vm-radius-lg, 12px);
+  padding: var(--vm-space-3, 12px);
+  background: var(--vm-overlay-soft);
+}
+
+.vm-mock-progress {
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.8em;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.vm-mock-question-text {
+  margin: var(--vm-space-2, 8px) 0;
+  font-size: 1.05em;
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.vm-mock-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vm-space-1, 4px);
+  margin-bottom: var(--vm-space-2, 8px);
+}
+
+.vm-mock-badge {
+  flex: none;
+  font-size: 0.65em;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: var(--vm-radius-sm, 4px);
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+.vm-mock-badge--followup {
+  color: var(--vm-accent, var(--vscode-focusBorder));
+  border-color: var(--vm-accent, var(--vscode-focusBorder));
+}
+
+.vm-mock-badge--verified {
+  color: var(--vm-success, var(--vscode-testing-iconPassed));
+  border-color: var(--vm-success, var(--vscode-testing-iconPassed));
+}
+
+.vm-mock-badge--unverified {
+  color: var(--vm-warning, var(--vscode-charts-orange));
+  border-color: var(--vm-warning, var(--vscode-charts-orange));
+}
+
+.vm-mock-context {
+  margin: 0 0 var(--vm-space-1, 4px);
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.85em;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.vm-mock-context--meta {
+  font-size: 0.78em;
+  margin-bottom: var(--vm-space-3, 12px);
+}
+
+.vm-mock-context-chip {
+  flex: none;
+  font-size: 0.75em;
+}
+
+/* --- Answer box ----------------------------------------------------------- */
+
+.vm-mock-answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vm-space-1, 4px);
+  margin-top: var(--vm-space-3, 12px);
+}
+
+.vm-mock-answer-label {
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+.vm-mock-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 120px;
+  background: var(--vm-surface, var(--vscode-input-background));
+  color: var(--vm-text, var(--vscode-input-foreground));
+  border: 1px solid var(--vm-border, var(--vscode-input-border, transparent));
+  border-radius: var(--vm-radius-sm, 4px);
+  padding: var(--vm-space-2, 8px);
+  font: var(--vm-font-ui, var(--vscode-font-family));
+  line-height: 1.45;
+}
+
+.vm-mock-textarea:focus {
+  outline: none;
+  box-shadow: var(--vm-focus-ring);
+}
+
+.vm-mock-textarea:disabled {
+  opacity: 0.65;
+}
+
+.vm-mock-counter {
+  align-self: flex-end;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.75em;
+  font-variant-numeric: tabular-nums;
+}
+
+.vm-mock-counter.is-near {
+  color: var(--vm-warning, var(--vscode-charts-orange));
+}
+
+.vm-mock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vm-space-2, 8px);
+  justify-content: flex-end;
+  margin-top: var(--vm-space-3, 12px);
+}
+
+.vm-mock-actions > .vm-btn[hidden] {
+  display: none;
+}
+
+/* --- Evaluation status ---------------------------------------------------- */
+
+.vm-mock-status {
+  display: flex;
+  align-items: center;
+  gap: var(--vm-space-2, 8px);
+  padding: var(--vm-space-2, 8px) var(--vm-space-3, 12px);
+  border: 1px dashed var(--vm-border, var(--vscode-panel-border));
+  border-radius: var(--vm-radius-md, 8px);
+  margin-top: var(--vm-space-3, 12px);
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+.vm-mock-status[hidden] {
+  display: none;
+}
+
+.vm-mock-status-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.9em;
+}
+
+.vm-mock-waiting {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: vm-spin 1s linear infinite;
+}
+
+/* --- Feedback ------------------------------------------------------------- */
+
+.vm-mock-feedback {
+  margin-top: var(--vm-space-3, 12px);
+  padding: var(--vm-space-3, 12px);
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  border-left: 3px solid var(--vm-accent, var(--vscode-focusBorder));
+  border-radius: var(--vm-radius-md, 8px);
+  background: var(--vm-surface, var(--vm-overlay-soft));
+}
+
+.vm-mock-feedback[hidden] {
+  display: none;
+}
+
+.vm-mock-feedback-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--vm-space-2, 8px);
+}
+
+.vm-mock-score {
+  flex: none;
+  font-size: 1.3em;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--vm-accent, var(--vscode-focusBorder));
+  font-variant-numeric: tabular-nums;
+}
+
+.vm-mock-feedback-title {
+  flex: 1 1 160px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.vm-mock-feedback-eyebrow {
+  font-size: 0.65em;
+  letter-spacing: 0.06em;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+.vm-mock-feedback-question {
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.vm-mock-feedback-text {
+  margin: var(--vm-space-2, 8px) 0 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.vm-mock-feedback-block {
+  margin-top: var(--vm-space-3, 12px);
+}
+
+.vm-mock-feedback-heading {
+  margin: 0 0 var(--vm-space-1, 4px);
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+.vm-mock-list {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+/* --- Reference answer ----------------------------------------------------- */
+
+.vm-mock-reference {
+  margin-top: var(--vm-space-3, 12px);
+  padding: var(--vm-space-2, 8px) var(--vm-space-3, 12px);
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  border-radius: var(--vm-radius-md, 8px);
+  background: var(--vm-overlay-soft);
+}
+
+.vm-mock-reference--unverified {
+  border-left: 3px solid var(--vm-warning, var(--vscode-charts-orange));
+}
+
+.vm-mock-ref-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vm-space-2, 8px);
+}
+
+.vm-mock-ref-heading {
+  margin: 0;
+  font-size: 0.95em;
+}
+
+.vm-mock-ref-note {
+  margin: var(--vm-space-2, 8px) 0 0;
+  color: var(--vm-warning, var(--vscode-charts-orange));
+  font-size: 0.85em;
+  line-height: 1.4;
+}
+
+.vm-mock-ref-part {
+  margin-top: var(--vm-space-2, 8px);
+}
+
+.vm-mock-ref-title {
+  margin: 0 0 2px;
+  font-size: 0.75em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+.vm-mock-ref-text {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.vm-mock-context-footer {
+  margin: var(--vm-space-3, 12px) 0 0;
+  padding-top: var(--vm-space-2, 8px);
+  border-top: 1px solid var(--vm-border, var(--vscode-panel-border));
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+  font-size: 0.8em;
+  line-height: 1.4;
+}
+
+/* --- Completion ----------------------------------------------------------- */
+
+.vm-mock-completed-inner {
+  border: 1px solid var(--vm-border, var(--vscode-panel-border));
+  border-radius: var(--vm-radius-lg, 12px);
+  padding: var(--vm-space-3, 12px);
+  background: var(--vm-overlay-soft);
+}
+
+.vm-mock-completed-title {
+  margin: 0 0 var(--vm-space-1, 4px);
+  font-size: 1.15em;
+}
+
+.vm-mock-tiles {
+  margin-top: var(--vm-space-3, 12px);
+}
+
+.vm-mock-summary-heading {
+  margin: var(--vm-space-4, 16px) 0 var(--vm-space-2, 8px);
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+.vm-mock-summary-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vm-space-1, 4px);
+}
+
+.vm-mock-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--vm-space-2, 8px);
+  padding: var(--vm-space-1, 4px) 0;
+  border-bottom: 1px solid var(--vm-overlay-soft);
+  font-size: 0.9em;
+}
+
+.vm-mock-summary-row > span:last-child {
+  color: var(--vm-text-dim, var(--vscode-descriptionForeground));
+}
+
+.vm-mock-answer-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vm-space-1, 4px);
+}
+
+.vm-mock-answer-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--vm-space-2, 8px);
+  padding: var(--vm-space-1, 4px) 0;
+  border-bottom: 1px solid var(--vm-overlay-soft);
+}
+
+.vm-mock-answer-question {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.vm-mock-answer-score {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Narrow panels -------------------------------------------------------- */
+
+@media (max-width: 260px) {
+  .vm-mock-actions {
+    flex-direction: column;
+  }
+  .vm-mock-actions > .vm-btn {
+    width: 100%;
+  }
+  .vm-mock-history-row-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

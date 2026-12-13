@@ -50,6 +50,16 @@
         "command": "vivaMate.focusPanel",
         "title": "Open VivaMate Panel",
         "category": "VivaMate"
+      },
+      {
+        "command": "vivaMate.setGeminiApiKey",
+        "title": "Set Gemini API Key",
+        "category": "VivaMate"
+      },
+      {
+        "command": "vivaMate.clearGeminiApiKey",
+        "title": "Clear Gemini API Key",
+        "category": "VivaMate"
       }
     ],
     "configuration": {
@@ -60,10 +70,11 @@
           "enum": [
             "vscode-lm",
             "openai-compatible",
-            "ollama"
+            "ollama",
+            "gemini"
           ],
           "default": "vscode-lm",
-          "description": "AI provider used for explanations and viva questions."
+          "description": "AI provider used for explanations and viva questions. `openai-compatible` is deferred (not implemented yet) and safely falls back to the default provider, `vscode-lm`."
         },
         "vivaMate.model": {
           "type": "string",
@@ -105,6 +116,38 @@
           },
           "default": [],
           "description": "Additional glob patterns to exclude from workspace analysis."
+        },
+        "vivaMate.aiSharing": {
+          "type": "string",
+          "enum": [
+            "none",
+            "structure-only",
+            "relevant-files"
+          ],
+          "default": "structure-only",
+          "enumDescriptions": [
+            "Do not share any project information — only your own question is sent.",
+            "Share sanitized project structure and technology summaries (names and counts only, never file content).",
+            "Share structure summaries plus excerpts of a few relevant, extensively re-checked source files."
+          ],
+          "description": "What VivaMate may include in AI prompts. `none` sends only your question; `structure-only` adds sanitized structure/technology summaries; `relevant-files` additionally allows small relevant source excerpts (each re-checked against privacy rules before reading)."
+        },
+        "vivaMate.aiAllowRemote": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow sending project context to models that process data outside your machine (e.g. Copilot-hosted models via the VS Code Language Model API). When off, only local providers (Ollama on loopback) receive project context."
+        },
+        "vivaMate.ollamaUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434",
+          "description": "Base URL of a local Ollama server. Defensive validation accepts only http(s) URLs on localhost or loopback IP addresses (127.0.0.0/8, ::1, IPv4-mapped ::ffff:127.x) with no embedded credentials, path, query or fragment; anything else falls back to this default."
+        },
+        "vivaMate.aiFirstTokenTimeoutSeconds": {
+          "type": "number",
+          "default": 60,
+          "minimum": 5,
+          "maximum": 600,
+          "description": "Maximum seconds to wait for the AI's first response token before the request is treated as timed out. Allowed range: 5–600 seconds."
         }
       }
     }
