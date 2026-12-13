@@ -292,6 +292,14 @@ body {
   text-decoration: none;
 }
 
+/* The model the next ask will actually use (host-echoed, never guessed). */
+.vm-chip--selected {
+  border-color: var(--vm-accent);
+  background: var(--vm-accent-soft);
+  font-weight: 600;
+  box-shadow: var(--vm-focus-ring);
+}
+
 .vm-chip-icon {
   display: inline-flex;
   opacity: 0.75;
