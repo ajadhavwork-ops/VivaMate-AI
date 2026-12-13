@@ -5,6 +5,17 @@
    page hint, and the activity log — everything else moved to components.css.
    ========================================================================== */
 
+/* Global visibility reset.
+
+   Views toggle visibility with the `hidden` property (`element.hidden = true`),
+   but author rules such as `.vm-prep-generating { display: flex }` override the
+   browser's built-in `[hidden] { display: none }`. That left Prep's generating,
+   confirmation and error rows permanently visible. Keep this rule global so
+   `hidden` always means hidden, whatever a component sets. */
+[hidden] {
+  display: none !important;
+}
+
 .hint {
   color: var(--vm-text-dim, var(--vscode-descriptionForeground));
   margin-top: 0;
